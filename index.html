@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#214235">
+<title>2027 PDS 다이어리</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --card: #fffdf8;
+    --surface: #ece7dc;
+    --primary: #214235;
+    --primary-text: #ffffff;
+    --accent: #b85c38;
+    --text: #1f2421;
+    --muted: #6c726d;
+    --border: #ddd6c7;
+    --radius: 14px;
+    --cat-work: #2563eb;
+    --cat-grow: #7c3aed;
+    --cat-health: #16a34a;
+    --cat-rest: #d97706;
+    --cat-waste: #dc2626;
+  }
+  [data-theme="night"] {
+    --bg: #12151c;
+    --card: #1b202b;
+    --surface: #252b38;
+    --primary: #d4a359;
+    --primary-text: #12151c;
+    --accent: #7aa2f7;
+    --text: #edf0f7;
+    --muted: #98a2b3;
+    --border: #2c3344;
+  }
+  [data-theme="terracotta"] {
+    --bg: #faf2ed;
+    --card: #ffffff;
+    --surface: #f4e4da;
+    --primary: #b8543a;
+    --primary-text: #ffffff;
+    --accent: #e08d6d;
+    --text: #33221c;
+    --muted: #846a60;
+    --border: #ecd7cb;
+  }
+  [data-theme="mono"] {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --surface: #eef0f4;
+    --primary: #111827;
+    --primary-text: #ffffff;
+    --accent: #2563eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    line-height: 1.45;
+    transition: background 0.2s ease, color 0.2s ease;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .topbar-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface); color: var(--muted); font-weight: 700;
+  }
+  .theme-pills { display: flex; gap: 5px; overflow-x: auto; max-width: 100%; }
+  .theme-pill {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .theme-pill.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+  .wrap {
+    max-width: 780px; margin: 0 auto; padding: 12px;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .date-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .date-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .date-main { font-size: 20px; font-weight: 800; }
+  .nav-btns { display: flex; gap: 5px; flex-shrink: 0; }
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 9px; padding: 7px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  .quick-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .quick-row { display: flex; gap: 6px; }
+  .quick-inp {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    min-width: 0;
+  }
+  .quick-inp:focus { border-color: var(--primary); }
+  .btn-primary {
+    border: none;
+    background: var(--primary);
+    color: var(--primary-text);
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-mic {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 0 11px;
+    font-size: 15px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-mic.listening {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .seg-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--surface); padding: 4px; border-radius: 11px; gap: 4px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 9px 4px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .section-title { font-size: 15px; font-weight: 800; }
+  .hint { font-size: 12px; color: var(--muted); margin: 0; }
+
+  .top3-list { display: flex; flex-direction: column; gap: 6px; }
+  .top3-row {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px;
+  }
+  .chk {
+    width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--primary);
+    background: transparent; color: var(--primary-text); font-size: 13px; font-weight: 800;
+    cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .chk.done { background: var(--primary); }
+  .top3-inp {
+    flex: 1; border: none; background: transparent; color: var(--text);
+    font-size: 14px; font-family: inherit; outline: none; min-width: 0;
+  }
+  .top3-inp.done { text-decoration: line-through; color: var(--muted); }
+
+  .cat-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cat-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .cat-chip.active { outline: 2px solid var(--primary); background: var(--surface); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .stat-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 4px; text-align: center;
+  }
+  .stat-num { font-size: 14px; font-weight: 800; }
+  .stat-lbl { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  .tt-head {
+    display: grid; grid-template-columns: 46px 1fr 1fr; gap: 6px;
+    font-size: 11px; font-weight: 800; color: var(--muted);
+    padding: 0 4px 4px; border-bottom: 1px solid var(--border);
+  }
+  .tt-list { display: flex; flex-direction: column; gap: 5px; }
+  .tt-row {
+    display: grid; grid-template-columns: 46px 1fr 1fr; gap: 6px; align-items: stretch;
+  }
+  .tt-hour {
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border-radius: 8px;
+  }
+  .tt-hour.now {
+    background: var(--primary);
+    color: var(--primary-text);
+  }
+  .tt-cell {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px;
+    min-width: 0;
+  }
+  .tt-cell input {
+    width: 100%; border: none; background: transparent; color: var(--text);
+    font-size: 13px; font-family: inherit; outline: none; min-width: 0;
+  }
+  .do-tag {
+    width: 15px; height: 24px; border-radius: 4px; border: none; flex-shrink: 0;
+    cursor: pointer; background: var(--surface);
+  }
+
+  .score-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .score-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 10px; padding: 9px 4px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .score-btn.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+  textarea {
+    width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; resize: vertical; outline: none;
+  }
+  textarea:focus { border-color: var(--primary); }
+
+  .mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .mood-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 10px; padding: 9px 4px; display: flex; flex-direction: column;
+    align-items: center; gap: 2px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .mood-btn.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+  .footer-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: var(--card); border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); z-index: 30;
+  }
+  .footer-inner { max-width: 780px; margin: 0 auto; display: flex; gap: 8px; }
+  .action-link {
+    flex: 1; text-align: center; text-decoration: none;
+    background: var(--primary); color: var(--primary-text);
+    padding: 11px 12px; border-radius: 11px; font-size: 13px; font-weight: 700;
+  }
+  .btn-ghost {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 11px; padding: 11px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">📓 2027 PDS 다이어리 <span class="badge" id="themeBadge">포레스트</span></div>
+    <div class="theme-pills">
+      <button class="theme-pill active" data-t="forest">🌿 포레스트</button>
+      <button class="theme-pill" data-t="night">🌙 나이트</button>
+      <button class="theme-pill" data-t="terracotta">🍑 테라코타</button>
+      <button class="theme-pill" data-t="mono">📋 모노</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="date-row">
+      <div>
+        <div class="date-sub">Plan · Do · See 시간관리</div>
+        <div class="date-main" id="dateLabel">오늘</div>
+      </div>
+      <div class="nav-btns">
+        <button class="icon-btn" type="button" id="prevDayBtn">‹</button>
+        <button class="icon-btn" type="button" id="todayBtn">오늘</button>
+        <button class="icon-btn" type="button" id="nextDayBtn">›</button>
+      </div>
+    </div>
+
+    <div class="quick-box">
+      <div class="section-head">
+        <span style="font-size:13px;font-weight:800;">🎙️ 말로 바로 계획 넣기</span>
+      </div>
+      <div class="quick-row">
+        <button class="btn-mic" type="button" id="micBtn" title="음성 입력">🎙️</button>
+        <input type="text" class="quick-inp" id="quickInp" placeholder="예: 오후 2시 고객 상담, 4시 블로그 발행">
+        <button class="btn-primary" type="button" id="quickAddBtn">반영</button>
+      </div>
+      <p class="hint" id="micHint">키보드 마이크(🎙️)로 말씀하시면 시간(예: 오후 2시 → 14:00)을 인식해 아래 계획표에 자동 반영해요.</p>
+    </div>
+
+    <div class="seg-tabs" role="tablist">
+      <button class="seg-btn active" data-view="timeline">⏱️ 시간표 (P·D)</button>
+      <button class="seg-btn" data-view="top3">🎯 목표·통계</button>
+      <button class="seg-btn" data-view="see">🌙 회고 (See)</button>
+    </div>
+  </section>
+
+  <section class="card view-top3 view-timeline">
+    <div class="section-head">
+      <div class="section-title">🎯 오늘 꼭 끝낼 핵심 3가지</div>
+      <span class="badge" id="top3Count">0 / 3 완료</span>
+    </div>
+    <div class="top3-list" id="top3List"></div>
+  </section>
+
+  <section class="card view-timeline view-top3">
+    <div class="section-head">
+      <div class="section-title">🎨 실행(Do) 색깔 구분 · 시간 통계</div>
+    </div>
+    <p class="hint">색깔을 고른 뒤 시간표 오른쪽 [실행] 앞 막대를 누르면 칠해져요.</p>
+    <div class="cat-bar" id="catBar">
+      <button class="cat-chip active" data-c="work"><span class="dot" style="background:var(--cat-work)"></span>업무·개통</button>
+      <button class="cat-chip" data-c="grow"><span class="dot" style="background:var(--cat-grow)"></span>자기계발</button>
+      <button class="cat-chip" data-c="health"><span class="dot" style="background:var(--cat-health)"></span>운동·건강</button>
+      <button class="cat-chip" data-c="rest"><span class="dot" style="background:var(--cat-rest)"></span>휴식·가족</button>
+      <button class="cat-chip" data-c="waste"><span class="dot" style="background:var(--cat-waste)"></span>낭비시간</button>
+      <button class="cat-chip" data-c="none">지우기</button>
+    </div>
+    <div class="stats-grid" id="statsGrid"></div>
+  </section>
+
+  <section class="card view-timeline">
+    <div class="section-head">
+      <div class="section-title">⏱️ 시간대별 계획(Plan) vs 실행(Do)</div>
+      <span class="badge">06:00 ~ 23:00</span>
+    </div>
+    <div class="tt-head">
+      <div>시간</div>
+      <div>PLAN (계획)</div>
+      <div>DO (실제 실행)</div>
+    </div>
+    <div class="tt-list" id="ttList"></div>
+  </section>
+
+  <section class="card view-see">
+    <div class="section-head">
+      <div class="section-title">🌙 See (하루 피드백 · 만족도)</div>
+    </div>
+    <p class="hint">오늘 계획 대비 시간 만족도는 몇 점인가요?</p>
+    <div class="score-row" id="scoreRow">
+      <button class="score-btn" data-s="2">2점</button>
+      <button class="score-btn" data-s="4">4점</button>
+      <button class="score-btn" data-s="6">6점</button>
+      <button class="score-btn" data-s="8">8점</button>
+      <button class="score-btn" data-s="10">10점</button>
+    </div>
+    <textarea id="seeGood" rows="2" placeholder="잘한 점 한 줄 (칭찬하기)"></textarea>
+    <textarea id="seeFix" rows="2" placeholder="내일 시간 배치에서 바꿀 점 한 줄"></textarea>
+    <textarea id="seeThanks" rows="2" placeholder="오늘 고마웠던 일 한 줄"></textarea>
+  </section>
+
+  <section class="card view-see">
+    <div class="section-head">
+      <div class="section-title">😊 하루의 기분</div>
+    </div>
+    <div class="mood-grid" id="moodGrid">
+      <button class="mood-btn" data-m="힘듦"><span>😣</span>힘듦</button>
+      <button class="mood-btn" data-m="조금 힘듦"><span>😕</span>조금 힘듦</button>
+      <button class="mood-btn" data-m="보통"><span>😐</span>보통</button>
+      <button class="mood-btn" data-m="좋음"><span>🙂</span>좋음</button>
+      <button class="mood-btn" data-m="아주 좋음"><span>😄</span>아주 좋음</button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer-bar">
+  <div class="footer-inner">
+    <button class="btn-ghost" type="button" id="exportBtn">백업</button>
+    <a class="action-link" href="prompt:모모야 오늘 PDS 일정에 추가해 줘: ">💬 모모에게 말로 추가</a>
+  </div>
+</footer>
+
+<script>
+const themeNames = { forest: '포레스트', night: '나이트', terracotta: '테라코타', mono: '클린 모노' };
+const catInfo = {
+  work: { label: '업무', color: 'var(--cat-work)' },
+  grow: { label: '성장', color: 'var(--cat-grow)' },
+  health: { label: '건강', color: 'var(--cat-health)' },
+  rest: { label: '휴식', color: 'var(--cat-rest)' },
+  waste: { label: '낭비', color: 'var(--cat-waste)' }
+};
+const hours = Array.from({length: 18}, (_, i) => String(i + 6).padStart(2, '0') + ':00');
+const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+
+let activeCat = 'work';
+let currentDate = new Date();
+currentDate.setHours(0, 0, 0, 0);
+
+function dateKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+function formatDateLabel(d) {
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + weekdays[d.getDay()] + ')';
+}
+function isToday(d) {
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+}
+
+function defaultDayData() {
+  return {
+    top3: [
+      { text: '', done: false },
+      { text: '', done: false },
+      { text: '', done: false }
+    ],
+    tt: {},
+    score: '',
+    good: '',
+    fix: '',
+    thanks: '',
+    mood: ''
+  };
+}
+
+let dayData = defaultDayData();
+function loadDay() {
+  const k = 'pds_day_' + dateKey(currentDate);
+  try {
+    const saved = JSON.parse(localStorage.getItem(k) || 'null');
+    if (saved) {
+      dayData = Object.assign(defaultDayData(), saved);
+      if (!Array.isArray(dayData.top3) || dayData.top3.length < 3) dayData.top3 = defaultDayData().top3;
+      if (!dayData.tt) dayData.tt = {};
+    } else {
+      dayData = defaultDayData();
+    }
+  } catch(e) {
+    dayData = defaultDayData();
+  }
+  document.getElementById('dateLabel').textContent = formatDateLabel(currentDate) + (isToday(currentDate) ? ' · 오늘' : '');
+  renderTop3();
+  renderTimetable();
+  renderSee();
+}
+function saveDay() {
+  localStorage.setItem('pds_day_' + dateKey(currentDate), JSON.stringify(dayData));
+}
+
+function applyTheme(t) {
+  if (!themeNames[t]) t = 'forest';
+  if (t === 'forest') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeBadge').textContent = themeNames[t];
+  document.querySelectorAll('.theme-pill').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+}
+document.querySelectorAll('.theme-pill').forEach(b => {
+  b.addEventListener('click', () => {
+    localStorage.setItem('pds3_theme', b.dataset.t);
+    applyTheme(b.dataset.t);
+  });
+});
+
+function setView(v) {
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view-timeline, .view-top3, .view-see').forEach(el => {
+    el.classList.toggle('hidden', !el.classList.contains('view-' + v));
+  });
+}
+document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+
+document.getElementById('prevDayBtn').onclick = () => { currentDate.setDate(currentDate.getDate() - 1); loadDay(); };
+document.getElementById('nextDayBtn').onclick = () => { currentDate.setDate(currentDate.getDate() + 1); loadDay(); };
+document.getElementById('todayBtn').onclick = () => { currentDate = new Date(); currentDate.setHours(0,0,0,0); loadDay(); };
+
+function renderTop3() {
+  const wrap = document.getElementById('top3List');
+  wrap.innerHTML = '';
+  let doneCnt = 0;
+  dayData.top3.forEach((item, i) => {
+    if (item.done) doneCnt++;
+    const row = document.createElement('div');
+    row.className = 'top3-row';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chk' + (item.done ? ' done' : '');
+    btn.textContent = item.done ? '✓' : '';
+    btn.onclick = () => {
+      dayData.top3[i].done = !dayData.top3[i].done;
+      saveDay();
+      renderTop3();
+    };
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'top3-inp' + (item.done ? ' done' : '');
+    inp.placeholder = (i + 1) + '번째 핵심 목표';
+    inp.value = item.text || '';
+    inp.oninput = () => {
+      dayData.top3[i].text = inp.value;
+      saveDay();
+    };
+    row.append(btn, inp);
+    wrap.appendChild(row);
+  });
+  document.getElementById('top3Count').textContent = doneCnt + ' / 3 완료';
+}
+
+document.querySelectorAll('#catBar .cat-chip').forEach(b => {
+  b.addEventListener('click', () => {
+    activeCat = b.dataset.c;
+    document.querySelectorAll('#catBar .cat-chip').forEach(x => x.classList.toggle('active', x === b));
+  });
+});
+
+function renderStats() {
+  const counts = { work: 0, grow: 0, health: 0, rest: 0, waste: 0 };
+  Object.values(dayData.tt).forEach(v => { if (v && counts[v.c] !== undefined) counts[v.c]++; });
+  const grid = document.getElementById('statsGrid');
+  grid.innerHTML = '';
+  Object.keys(catInfo).forEach(k => {
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    box.innerHTML = '<div class="stat-num" style="color:' + catInfo[k].color + '">' + counts[k] + 'h</div><div class="stat-lbl">' + catInfo[k].label + '</div>';
+    grid.appendChild(box);
+  });
+}
+
+function renderTimetable() {
+  const list = document.getElementById('ttList');
+  list.innerHTML = '';
+  const nowHourStr = isToday(currentDate) ? String(new Date().getHours()).padStart(2, '0') + ':00' : '';
+  hours.forEach(h => {
+    if (!dayData.tt[h]) dayData.tt[h] = { p: '', d: '', c: 'none' };
+    const row = document.createElement('div');
+    row.className = 'tt-row';
+
+    const hr = document.createElement('div');
+    hr.className = 'tt-hour' + (h === nowHourStr ? ' now' : '');
+    hr.textContent = h;
+
+    const pCell = document.createElement('div');
+    pCell.className = 'tt-cell';
+    const pInp = document.createElement('input');
+    pInp.placeholder = '계획';
+    pInp.value = dayData.tt[h].p || '';
+    pInp.oninput = () => { dayData.tt[h].p = pInp.value; saveDay(); };
+    pCell.appendChild(pInp);
+
+    const dCell = document.createElement('div');
+    dCell.className = 'tt-cell';
+    const tag = document.createElement('button');
+    tag.type = 'button';
+    tag.className = 'do-tag';
+    tag.title = '색깔 칠하기';
+    tag.style.background = catInfo[dayData.tt[h].c] ? catInfo[dayData.tt[h].c].color : 'var(--surface)';
+    tag.onclick = () => {
+      dayData.tt[h].c = activeCat;
+      saveDay();
+      tag.style.background = catInfo[activeCat] ? catInfo[activeCat].color : 'var(--surface)';
+      renderStats();
+    };
+    const dInp = document.createElement('input');
+    dInp.placeholder = '실행';
+    dInp.value = dayData.tt[h].d || '';
+    dInp.oninput = () => { dayData.tt[h].d = dInp.value; saveDay(); };
+    dCell.append(tag, dInp);
+
+    row.append(hr, pCell, dCell);
+    list.appendChild(row);
+  });
+  renderStats();
+}
+
+function applyQuickPlan() {
+  const inp = document.getElementById('quickInp');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  const parts = raw.split(/[,.\n]+/).map(s => s.trim()).filter(Boolean);
+  let matchedCount = 0;
+
+  parts.forEach(seg => {
+    const m = seg.match(/(오전|오후|저녁|밤)?\s*(\d{1,2})\s*(?:시|:)/);
+    if (m) {
+      let hr = parseInt(m[2], 10);
+      const meridiem = m[1] || '';
+      if ((meridiem === '오후' || meridiem === '저녁' || meridiem === '밤') && hr < 12) hr += 12;
+      else if (!meridiem && hr >= 1 && hr <= 5) hr += 12;
+      const key = String(hr).padStart(2, '0') + ':00';
+      const cleaned = seg.replace(/(오전|오후|저녁|밤)?\s*\d{1,2}\s*(?:시|:)\s*(?:\d{1,2}분?)?\s*(?:에)?\s*/, '').trim() || seg;
+      if (dayData.tt[key]) {
+        dayData.tt[key].p = dayData.tt[key].p ? (dayData.tt[key].p + ' / ' + cleaned) : cleaned;
+        matchedCount++;
+      }
+    } else {
+      const emptyTop = dayData.top3.findIndex(x => !x.text.trim());
+      if (emptyTop !== -1) {
+        dayData.top3[emptyTop].text = seg;
+        matchedCount++;
+      } else {
+        const nowHr = String(Math.min(23, Math.max(6, new Date().getHours()))).padStart(2, '0') + ':00';
+        dayData.tt[nowHr].p = dayData.tt[nowHr].p ? (dayData.tt[nowHr].p + ' / ' + seg) : seg;
+        matchedCount++;
+      }
+    }
+  });
+
+  saveDay();
+  inp.value = '';
+  renderTop3();
+  renderTimetable();
+  toast(matchedCount + '건 계획에 반영했어요!');
+}
+
+document.getElementById('quickAddBtn').onclick = applyQuickPlan;
+document.getElementById('quickInp').addEventListener('keydown', e => {
+  if (e.key === 'Enter') applyQuickPlan();
+});
+
+// Optional Web Speech API when opened in standard mobile browser (Chrome etc.)
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRec) {
+  const micBtn = document.getElementById('micBtn');
+  micBtn.style.display = 'inline-flex';
+  const rec = new SpeechRec();
+  rec.lang = 'ko-KR';
+  rec.interimResults = false;
+  let listening = false;
+  micBtn.onclick = () => {
+    if (listening) { rec.stop(); return; }
+    try {
+      listening = true;
+      micBtn.classList.add('listening');
+      rec.start();
+    } catch(e) { listening = false; micBtn.classList.remove('listening'); }
+  };
+  rec.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    document.getElementById('quickInp').value = txt;
+    applyQuickPlan();
+  };
+  rec.onend = () => { listening = false; micBtn.classList.remove('listening'); };
+  rec.onerror = () => { listening = false; micBtn.classList.remove('listening'); };
+}
+
+const sGood = document.getElementById('seeGood');
+const sFix = document.getElementById('seeFix');
+const sThanks = document.getElementById('seeThanks');
+sGood.oninput = () => { dayData.good = sGood.value; saveDay(); };
+sFix.oninput = () => { dayData.fix = sFix.value; saveDay(); };
+sThanks.oninput = () => { dayData.thanks = sThanks.value; saveDay(); };
+
+function renderSee() {
+  sGood.value = dayData.good || '';
+  sFix.value = dayData.fix || '';
+  sThanks.value = dayData.thanks || '';
+  document.querySelectorAll('#scoreRow .score-btn').forEach(b => b.classList.toggle('active', b.dataset.s === dayData.score));
+  document.querySelectorAll('#moodGrid .mood-btn').forEach(b => b.classList.toggle('active', b.dataset.m === dayData.mood));
+}
+document.querySelectorAll('#scoreRow .score-btn').forEach(b => {
+  b.onclick = () => { dayData.score = b.dataset.s; saveDay(); renderSee(); };
+});
+document.querySelectorAll('#moodGrid .mood-btn').forEach(b => {
+  b.onclick = () => { dayData.mood = b.dataset.m; saveDay(); renderSee(); };
+});
+
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify({
+    date: dateKey(currentDate),
+    theme: localStorage.getItem('pds3_theme') || 'forest',
+    data: dayData
+  }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pds-' + dateKey(currentDate) + '.json';
+  a.click();
+};
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 15px;border-radius:999px;font-size:12.5px;z-index:99;';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1500);
+}
+
+applyTheme(localStorage.getItem('pds3_theme') || 'forest');
+setView('timeline');
+loadDay();
+</script>
+</body>
+</html>

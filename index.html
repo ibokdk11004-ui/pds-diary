@@ -469,6 +469,10 @@
     .hm-cells i { height: 20px; }
     .alloc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
   }
+  @media (min-width: 620px) and (max-width: 979px) {
+    .hero-right { max-width: 480px; }
+    .wsee { max-width: 620px; }
+  }
   @media (max-width: 359px) {
     .main-tab { font-size: 11px; }
     .hero-num .big { font-size: 46px; }
@@ -940,7 +944,7 @@ function renderWeekScreen() {
       $('needLabel').textContent = '100시간 달성';
     } else {
       $('needH').textContent = hfmt(need);
-      $('needLabel').textContent = '하루 필요 · ' + axes + '일';
+      $('needLabel').textContent = '하루 필요 · 남은 ' + axes + '일';
     }
   } else if (monday > today) {
     $('needH').textContent = '—';
@@ -1117,18 +1121,7 @@ function loadDay() {
   });
   if (!state.dayData.tt || typeof state.dayData.tt !== 'object') state.dayData.tt = {};
 
-  /* 예전 버전(pds3_top3)만 남아 있는 경우: 오늘 날짜에서 한 번만 이어받기 */
-  if (!saved && isToday(state.currentDate)) {
-    try {
-      const legacy = JSON.parse(localStorage.getItem('pds3_top3') || 'null');
-      if (Array.isArray(legacy) && legacy.length) {
-        state.dayData.top3 = [0, 1, 2].map(function (i) {
-          const it = legacy[i] || {};
-          return { text: it.text || '', done: !!it.done };
-        });
-      }
-    } catch (e) {}
-  }
+  /* 이전 버전 키(pds3_top3, pds_v2_theme)는 지우지 않고 그대로 둡니다 */
 
   $('dateLabel').textContent = formatDateLabel(state.currentDate) + (isToday(state.currentDate) ? ' · 오늘' : '');
   renderTop3();

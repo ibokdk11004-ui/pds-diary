@@ -2230,7 +2230,7 @@ function thanksHash(s) {
   return h >>> 0;
 }
 function thanksSeedIndex(dateStr) {
-  return thanksHash(dateStr + '|thanks|v1') % THANKS_Q.length;
+  return thanksHash(dateStr + '|thanks|v5') % THANKS_Q.length;
 }
 /* 날짜를 시드로 그날의 기본 질문을 정합니다 (같은 날은 항상 같은 질문, 어제와는 다른 질문) */
 function thanksSeedQ(dateStr) {

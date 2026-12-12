@@ -746,6 +746,68 @@
     border-color: rgba(198, 167, 106, 0.35);
   }
   [data-theme="mono"] .action-link { background: linear-gradient(180deg, #333b4c, #1f2430); }
+
+  /* ---------- 오늘의 감사일기 ---------- */
+  .thanks-card {
+    position: relative;
+    padding-left: 18px;
+    background:
+      linear-gradient(180deg, rgba(198, 167, 106, 0.16), rgba(198, 167, 106, 0.04) 58%),
+      var(--paper-card);
+    border-color: rgba(198, 167, 106, 0.48);
+  }
+  .thanks-card::before {
+    content: ""; position: absolute; left: 5px; top: 12px; bottom: 12px; width: 2.5px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--gold), rgba(198, 167, 106, 0.10));
+  }
+  .thanks-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .thanks-card .badge.done { background: rgba(179, 53, 47, 0.12); color: #b3352f; }
+  [data-theme="night"] .thanks-card .badge.done { color: #f08a82; }
+  .thanks-q {
+    margin: 0; padding: 0 2px;
+    font-family: var(--hand);
+    font-size: 19px; line-height: 1.42; color: var(--text);
+    text-wrap: pretty;
+    background: linear-gradient(transparent 86%, rgba(198, 167, 106, 0.45) 86% 92%, transparent 92%);
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .thanks-q.swap { animation: thanksSwap 0.42s ease; }
+  @keyframes thanksSwap {
+    0% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .thanks-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+  .thanks-tools .mini-btn { background: transparent; border-color: rgba(150, 128, 90, 0.45); color: var(--text); }
+  .thanks-tools .mini-btn:active { background: var(--surface); }
+  .thanks-ta {
+    width: 100%; min-height: 74px; resize: vertical;
+    border: none; border-top: 1px dashed rgba(150, 128, 90, 0.4);
+    border-radius: 0; background: transparent;
+    padding: 9px 2px 4px; margin: 0;
+    font-family: inherit; font-size: 13.5px; line-height: 1.55;
+    color: var(--text); outline: none;
+    background-image: repeating-linear-gradient(to bottom, transparent 0 23px, rgba(120, 98, 62, 0.10) 23px 24px);
+    background-position: 0 9px;
+  }
+  .thanks-ta:focus { border-top-color: var(--primary); }
+  .thanks-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; min-height: 20px; }
+  .thanks-note { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .thanks-seal {
+    display: none; width: 40px; height: 40px; margin: -4px 2px 0 0;
+    border: 2px solid #b3352f; border-radius: 50%;
+    color: #b3352f; font-family: var(--serif); font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em;
+    align-items: center; justify-content: center; flex-shrink: 0;
+    transform: rotate(-12deg); opacity: 0.86;
+    box-shadow: inset 0 0 0 2px rgba(179, 53, 47, 0.12);
+  }
+  .thanks-seal.on { display: inline-flex; animation: sealIn 0.36s ease-out; }
+  [data-theme="night"] .thanks-seal { border-color: #f08a82; color: #f08a82; }
+  @keyframes sealIn {
+    0% { transform: rotate(-12deg) scale(1.7); opacity: 0; }
+    100% { transform: rotate(-12deg) scale(1); opacity: 0.86; }
+  }
+  .thanks-see-note { font-weight: 700; opacity: 0.75; }
 </style>
 </head>
 <body>
@@ -922,6 +984,25 @@
       </div>
     </section>
 
+    <section class="card thanks-card" id="thanksCard">
+      <div class="section-head">
+        <div class="section-title">🙏 오늘의 감사일기</div>
+        <div class="thanks-head-right">
+          <span class="badge" id="thanksBadge">✍️ 미작성</span>
+        </div>
+      </div>
+      <p class="thanks-q" id="thanksQ">오늘의 질문을 고르는 중…</p>
+      <div class="thanks-tools">
+        <button class="mini-btn" type="button" id="thanksDice">🎲 다른 주제</button>
+        <button class="mini-btn" type="button" id="thanksHint">✨ 예시 문장</button>
+      </div>
+      <textarea class="thanks-ta" id="thanksTa" rows="3" placeholder="한 줄이면 충분해요."></textarea>
+      <div class="thanks-foot">
+        <span class="thanks-note" id="thanksCount">한 줄이면 충분해요 · 자동 저장</span>
+        <span class="thanks-seal" id="thanksSeal" aria-hidden="true">감사</span>
+      </div>
+    </section>
+
     <section class="card view-top3 view-timeline">
       <div class="section-head">
         <div class="section-title">🎯 오늘 꼭 끝낼 핵심 3가지</div>
@@ -966,6 +1047,7 @@
       </div>
       <textarea id="seeGood" rows="2" placeholder="잘한 점 한 줄 (칭찬하기)"></textarea>
       <textarea id="seeFix" rows="2" placeholder="내일 시간 배치에서 바꿀 점 한 줄"></textarea>
+      <div class="field-lbl">🙏 오늘의 감사일기 <span class="thanks-see-note">· 위 카드와 같은 내용으로 저장돼요</span></div>
       <textarea id="seeThanks" rows="2" placeholder="오늘 고마웠던 일 한 줄"></textarea>
     </section>
 
@@ -1444,6 +1526,7 @@ function loadDay() {
   renderTop3();
   renderTimetable();
   renderSee();
+  renderThanks();
   renderTodayBadge();
 }
 
@@ -1466,8 +1549,14 @@ function renderTodayBadge() {
   var rtItems = routineItems('daily');
   var rtStore = dayRoutineStore(dateKey(state.currentDate));
   html += '<span class="tpill">루틴 <b>' + rtCount(rtItems, rtStore.daily) + '/' + rtItems.length + '</b></span>';
+  html += '<span class="tpill link" id="badgeThanksLink">감사 ' + (thanksDone() ? '✓' : '✍️') + '</span>';
   html += '<span class="tpill link" id="badgeWeekLink">주 100시간 보기 ›</span>';
   $('todayBadge').innerHTML = html;
+  const tl = $('badgeThanksLink');
+  if (tl) tl.onclick = function () {
+    const c = $('thanksCard');
+    if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
   const l = $('badgeWeekLink');
   if (l) l.onclick = function () {
     state.weekMonday = mon;
@@ -1688,7 +1777,13 @@ const sFix = $('seeFix');
 const sThanks = $('seeThanks');
 sGood.oninput = function () { state.dayData.good = sGood.value; saveDay(); };
 sFix.oninput = function () { state.dayData.fix = sFix.value; saveDay(); };
-sThanks.oninput = function () { state.dayData.thanks = sThanks.value; saveDay(); };
+sThanks.oninput = function () {
+  state.dayData.thanks = sThanks.value;
+  saveDay();
+  const ta = $('thanksTa');
+  if (ta && ta.value !== sThanks.value) ta.value = sThanks.value;
+  updateThanksUI();
+};
 
 function renderSee() {
   sGood.value = state.dayData.good || '';
@@ -2069,6 +2164,162 @@ function wireRoutineAdd(inputId, btnId, kind, after) {
 wireRoutineAdd('rtDailyAdd', 'rtDailyAddBtn', 'daily', renderRoutine);
 wireRoutineAdd('rtBanAdd', 'rtBanAddBtn', 'ban', renderRoutine);
 wireRoutineAdd('weekGoalsAdd', 'weekGoalsAddBtn', 'week', renderWeeklyGoals);
+
+/* =========================================================
+   오늘의 감사일기 · 매일 랜덤 주제
+   - 본문은 기존 pds_day_YYYY-MM-DD 의 thanks 를 그대로 씁니다.
+     (회고 탭 감사 칸과 같은 값 · 어느 쪽에서 써도 함께 저장)
+   - 뽑은 주제는 같은 날짜 데이터의 thanksQ {id, text} 에 함께 저장합니다.
+   - 저장 시점: 입력·버튼을 눌렀을 때만 (화면을 열 때는 저장하지 않음)
+   ========================================================= */
+const THANKS_Q = [
+  { id: 'q01', text: '오늘 나를 잠깐이라도 웃게 한 일은?', ex: '점심에 들른 식당 사장님이 "오늘 얼굴 좋네요"라고 해서 하루가 한결 가벼워졌다.' },
+  { id: 'q02', text: '오늘 고마웠던 사람 한 명과 그 이유는?', ex: '오후에 전화한 고객님이 "천천히 해도 된다"고 말해 줘서 마음이 편했다.' },
+  { id: 'q03', text: '당연하게 지나쳤지만 사실 감사한 오늘의 몸·건강은?', ex: '아침에 일어나 허리를 굽히는 게 불편하지 않았고, 세 끼를 맛있게 먹었다.' },
+  { id: 'q04', text: '오늘 나에게 수고했다고 말해주고 싶은 점은?', ex: '문의가 몰린 오후에도 짜증 한 번 내지 않고 끝까지 응대했다.' },
+  { id: 'q05', text: '오늘 고객이나 지인과의 대화에서 감사했던 순간은?', ex: '계약을 미루겠다는 고객님께 재촉하지 않고 "다음에 다시 연락 주세요"라고 말한 게 잘한 일 같다.' },
+  { id: 'q06', text: '오늘 먹은 것 중에 가장 고마웠던 한 끼는?', ex: '늦은 저녁에 끓인 라면 한 그릇이 하루의 피로를 반쯤 씻어 줬다.' },
+  { id: 'q07', text: '오늘 나를 편하게 해준 공간이나 자리는?', ex: '책상 앞 의자에 앉아 십 분 눈을 감았던 시간이 오후를 버티게 해 줬다.' },
+  { id: 'q08', text: '오늘 하늘이나 날씨에서 눈이 머문 순간은?', ex: '저녁에 창밖 하늘이 분홍빛으로 물들었는데, 그걸 보려고 잠깐 손을 멈췄다.' },
+  { id: 'q09', text: '오늘 나에게 다정했던 사람은?', ex: '오래 연락 못 한 친구가 보낸 짧은 안부 문자가 고마웠다.' },
+  { id: 'q10', text: '오늘 일하다가 "이거 하나는 잘했다" 싶은 일은?', ex: '개통 서류를 미리 정리해 둬서 마감 직전에 허둥대지 않았다.' },
+  { id: 'q11', text: '오늘 나를 도와준 손이나 도구는?', ex: '묵직한 박스를 옮길 때 옆 가게 사장님이 문을 잡아 줬다.' },
+  { id: 'q12', text: '오늘 참아낸 말이나 마음은?', ex: '운전 중 끼어든 차에 경적을 울리지 않고 지나갔다.' },
+  { id: 'q13', text: '오늘 내가 지킨 작은 약속은?', ex: '아침에 정한 대로 물 한 컵을 마시고 하루를 시작했다.' },
+  { id: 'q14', text: '오늘 배운 것, 새로 알게 된 것은?', ex: '고객이 물은 요금제를 다시 찾아보며 내가 몰랐던 할인 조건을 알게 됐다.' },
+  { id: 'q15', text: '오늘 하루 중 가장 조용했던 순간은?', ex: '점심시간에 가게 문을 잠깐 닫고 앉아 있던 오 분이 하루의 중심이었다.' },
+  { id: 'q16', text: '오늘 나에게 온 반가운 연락은?', ex: '오랜만에 지인에게서 "잘 지내냐"는 문자가 왔다.' },
+  { id: 'q17', text: '오늘 나를 위해 쓴 돈 중 후회 없는 것은?', ex: '점심에 한 끼 제대로 먹은 값이 아깝지 않았다.' },
+  { id: 'q18', text: '오늘 지나가며 본 풍경 중 마음에 남은 것은?', ex: '골목에서 산책 나온 강아지가 나를 보고 꼬리를 흔들었다.' },
+  { id: 'q19', text: '오늘 고마웠던 소리나 음악은?', ex: '일하는 동안 틀어 둔 노래 한 곡이 손을 가볍게 만들었다.' },
+  { id: 'q20', text: '오늘 누군가의 말 중 오래 기억하고 싶은 한마디는?', ex: '고객님이 "사장님 믿고 맡깁니다"라고 했다.' },
+  { id: 'q21', text: '오늘 나를 실망시킨 일에서 건진 것은?', ex: '약속 시간에 늦었지만, 다음엔 삼십 분 일찍 출발하기로 정했다.' },
+  { id: 'q22', text: '오늘 스스로에게 미안했던 점과, 그래도 괜찮다고 말해주고 싶은 점은?', ex: '점심을 거르고 일한 건 미안하지만, 그만큼 일을 끝낸 나도 괜찮다.' },
+  { id: 'q23', text: '오늘 내가 누군가에게 해준 작은 친절은?', ex: '문 앞에서 서성이는 손님께 "여기 앉으세요" 하고 의자를 내줬다.' },
+  { id: 'q24', text: '오늘 나를 기다려 준 사람은?', ex: '늦은 저녁 식사 자리에 아무 말 없이 기다려 준 사람이 있었다.' },
+  { id: 'q25', text: '오늘 하루를 버티게 한 이유 하나는?', ex: '내일 처리할 일을 메모해 두고 나니 오늘은 오늘로 끝낼 수 있었다.' },
+  { id: 'q26', text: '오늘 가장 반가웠던 얼굴은?', ex: '단골손님이 "또 왔어요" 하며 들어왔다.' },
+  { id: 'q27', text: '오늘 내 몸이 보내 준 신호를 들었다면?', ex: '오후에 어깨가 뻐근해서 일어나 스트레칭을 했다.' },
+  { id: 'q28', text: '오늘 잘 쉰 순간은?', ex: '저녁에 핸드폰을 내려놓고 소파에 십 분 누워 있었다.' },
+  { id: 'q29', text: '오늘 나를 놀라게 한 좋은 소식은?', ex: '확인해 보니 이번 주 방문 예약이 하나 늘어 있었다.' },
+  { id: 'q30', text: '오늘 고맙게 생각한 익숙한 것들(전기·수도·인터넷·차)은?', ex: '인터넷이 끊기지 않고 하루 종일 일이 돌아간 것.' },
+  { id: 'q31', text: '오늘 내가 잘 넘긴 어려움은?', ex: '까다로운 문의를 끝까지 듣고 답을 찾아냈다.' },
+  { id: 'q32', text: '오늘 미뤄 둔 일을 하게 해 준 마음은?', ex: '미루던 정산을 저녁에 앉아 끝냈다.' },
+  { id: 'q33', text: '오늘 하루 중 다시 하고 싶은 장면은?', ex: '점심 후 잠깐 마신 커피 한 잔의 여유.' },
+  { id: 'q34', text: '오늘 누군가 나를 웃게 한 말은?', ex: '거래처 사장님이 "요즘 얼굴 펴졌네"라고 했다.' },
+  { id: 'q35', text: '오늘 나를 지켜 준 습관은?', ex: '아침에 세운 계획을 보고 하루를 움직였다.' },
+  { id: 'q36', text: '오늘 고마웠던 날씨나 계절의 기운은?', ex: '12월인데 낮에 볕이 따뜻해서 문을 열어 두고 일했다.' },
+  { id: 'q37', text: '오늘 내가 고른 것 중 잘 고른 것은?', ex: '길을 바꿔 가서 막히지 않고 제시간에 도착했다.' },
+  { id: 'q38', text: '오늘 나에게 "잘하고 있다"고 말해 줄 근거는?', ex: '이번 주 계획을 세 번 이상 지켰다.' },
+  { id: 'q39', text: '오늘 마음이 따뜻해진 작은 장면은?', ex: '버스 정류장에서 아이가 할머니 손을 잡고 걷던 모습.' },
+  { id: 'q40', text: '오늘 하루를 한 문장으로 남긴다면?', ex: '느리게 갔지만 필요한 일은 다 해낸 하루였다.' }
+];
+const THANKS_EX_GENERIC = '오늘 내게 남은 고마운 일 하나를 천천히 적어 봅니다.';
+
+function thanksHash(s) {
+  let h = 2166136261;
+  const t = String(s);
+  for (let i = 0; i < t.length; i++) {
+    h ^= t.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  /* murmur3 마무리 섞기: 날짜가 하루만 달라도 결과가 고르게 흩어지도록 */
+  h ^= h >>> 16; h = Math.imul(h, 2246822507);
+  h ^= h >>> 13; h = Math.imul(h, 3266489909);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+function thanksSeedIndex(dateStr) {
+  return thanksHash(dateStr + '|thanks|v1') % THANKS_Q.length;
+}
+/* 날짜를 시드로 그날의 기본 질문을 정합니다 (같은 날은 항상 같은 질문, 어제와는 다른 질문) */
+function thanksSeedQ(dateStr) {
+  let i = thanksSeedIndex(dateStr);
+  const prev = thanksSeedIndex(dateKey(addDays(parseKey(dateStr), -1)));
+  let guard = 0;
+  while (i === prev && guard < THANKS_Q.length) { i = (i + 1) % THANKS_Q.length; guard++; }
+  return THANKS_Q[i];
+}
+function ensureThanksQ() {
+  const d = state.dayData;
+  const saved = d && d.thanksQ;
+  if (saved && typeof saved === 'object' && typeof saved.text === 'string' && saved.text.trim()) {
+    return { id: typeof saved.id === 'string' ? saved.id : '', text: saved.text };
+  }
+  const def = thanksSeedQ(dateKey(state.currentDate));
+  d.thanksQ = { id: def.id, text: def.text }; /* 메모리에만 둠 · 저장은 입력·버튼 때 */
+  return d.thanksQ;
+}
+function thanksExOf(q) {
+  const hit = THANKS_Q.filter(function (x) { return x.id === q.id; })[0];
+  return (hit && hit.ex) ? hit.ex : THANKS_EX_GENERIC;
+}
+function thanksDone() {
+  return !!(state.dayData && typeof state.dayData.thanks === 'string' && state.dayData.thanks.trim());
+}
+function updateThanksUI() {
+  const n = String((state.dayData && state.dayData.thanks) || '').trim().length;
+  const cnt = $('thanksCount');
+  if (cnt) cnt.textContent = n ? (n + '자 · 자동 저장') : '한 줄이면 충분해요 · 자동 저장';
+  const badge = $('thanksBadge');
+  if (badge) {
+    badge.textContent = n ? '✓ 완료' : '✍️ 미작성';
+    badge.classList.toggle('done', !!n);
+  }
+  const seal = $('thanksSeal');
+  if (seal) seal.classList.toggle('on', !!n);
+}
+function renderThanks(animate) {
+  const q = ensureThanksQ();
+  const qEl = $('thanksQ');
+  if (qEl) {
+    qEl.textContent = q.text;
+    if (animate) {
+      qEl.classList.remove('swap');
+      void qEl.offsetWidth;
+      qEl.classList.add('swap');
+    }
+  }
+  const ta = $('thanksTa');
+  if (ta && ta.value !== (state.dayData.thanks || '')) ta.value = state.dayData.thanks || '';
+  if (sThanks) sThanks.placeholder = q.text;
+  updateThanksUI();
+}
+
+$('thanksDice').onclick = function () {
+  const cur = ensureThanksQ();
+  let pick = null;
+  if (THANKS_Q.length > 1 && THANKS_Q.some(function (x) { return x.id !== cur.id; })) {
+    do { pick = THANKS_Q[Math.floor(Math.random() * THANKS_Q.length)]; } while (pick.id === cur.id);
+  } else {
+    pick = THANKS_Q[0];
+  }
+  state.dayData.thanksQ = { id: pick.id, text: pick.text };
+  saveDay();
+  renderThanks(true);
+  toast('오늘의 새 주제를 뽑았어요');
+};
+
+$('thanksHint').onclick = function () {
+  const q = ensureThanksQ();
+  const ex = thanksExOf(q);
+  const ta = $('thanksTa');
+  if (!ta) return;
+  if (ta.value.trim()) ta.value = ta.value.replace(/\s+$/, '') + '\n' + ex;
+  else ta.value = ex;
+  state.dayData.thanks = ta.value;
+  saveDay();
+  if (sThanks && sThanks.value !== ta.value) sThanks.value = ta.value;
+  updateThanksUI();
+  toast('예시 문장을 넣었어요. 내 말로 고쳐 보세요');
+};
+
+$('thanksTa').oninput = function () {
+  state.dayData.thanks = $('thanksTa').value;
+  saveDay();
+  if (sThanks && sThanks.value !== state.dayData.thanks) sThanks.value = state.dayData.thanks;
+  updateThanksUI();
+};
 
 /* =========================================================
    백업 / 토스트 / 시작

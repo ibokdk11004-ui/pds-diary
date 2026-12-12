@@ -3,8 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#214235">
+<meta name="theme-color" content="#1b3b2f">
 <title>2027 PDS 다이어리</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="application-name" content="PDS 다이어리">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PDS 다이어리">
 <style>
   :root {
     --bg: #f4f1ea;
@@ -478,13 +486,266 @@
     .hero-num .big { font-size: 46px; }
   }
 </style>
+<style>
+/* ==========================================================
+   2027 PDS 다이어리 · 양장(가죽) 다이어리 스킨
+   가죽 커버 + 따뜻한 종이 + 빨간 책갈피 + 제본선
+   ========================================================== */
+  :root {
+    --leather: #1b3b2f;
+    --leather-hi: #2d5e48;
+    --leather-lo: #0b2016;
+    --gold: #c6a76a;
+    --gold-hi: #ead6a6;
+    --desk-1: #2b4534;
+    --desk-2: #0d1f16;
+    --motto: #4c4230;
+    --paper-card: rgba(255, 253, 247, 0.77);
+    --paper-line: rgba(120, 98, 62, 0.09);
+    --paper-edge: rgba(158, 136, 94, 0.26);
+    --serif: Hahmlet, 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', serif;
+    --hand: Gaegu, 'Nanum Pen Script', 'Nanum Brush Script', 'Noto Serif KR', cursive;
+  }
+  [data-theme="night"] {
+    --leather: #0a1a14; --leather-hi: #17392c; --leather-lo: #050d0a;
+    --desk-1: #132018; --desk-2: #050c09;
+    --gold: #c9a86a; --gold-hi: #e6cf9a;
+    --motto: #d8cba8;
+    --paper-card: rgba(23, 28, 37, 0.82);
+    --paper-line: rgba(255, 255, 255, 0.04);
+    --paper-edge: rgba(201, 168, 106, 0.16);
+  }
+  [data-theme="terracotta"] {
+    --leather: #6f3425; --leather-hi: #8f4934; --leather-lo: #451f15;
+    --desk-1: #5a3123; --desk-2: #2a120c;
+    --motto: #5a3125;
+    --paper-card: rgba(255, 255, 255, 0.75);
+    --paper-line: rgba(120, 78, 58, 0.07);
+  }
+  [data-theme="mono"] {
+    --leather: #1f2430; --leather-hi: #394255; --leather-lo: #0e1118;
+    --desk-1: #3a4152; --desk-2: #12151c;
+    --motto: #3a3f4a;
+    --paper-card: rgba(255, 255, 255, 0.82);
+  }
+
+  html { background: var(--desk-2); }
+  body {
+    background:
+      radial-gradient(120% 70% at 50% -12%, rgba(255, 236, 190, 0.10), transparent 60%),
+      radial-gradient(70% 55% at 105% 100%, rgba(0, 0, 0, 0.42), transparent 70%),
+      linear-gradient(160deg, var(--desk-1), var(--desk-2) 78%);
+    background-attachment: fixed;
+  }
+
+  /* ---------- 책 본체 ---------- */
+  .desk { padding: 0 5px; max-width: 1160px; margin: 0 auto; }
+  .book {
+    position: relative;
+    background-color: var(--card);
+    background-image:
+      repeating-linear-gradient(to bottom, transparent 0 27px, var(--paper-line) 27px 28px);
+    border-radius: 2px 14px 16px 2px;
+    box-shadow:
+      0 0 0 5px var(--leather),
+      0 0 0 6px rgba(198, 167, 106, 0.35),
+      0 22px 44px rgba(0, 0, 0, 0.45);
+  }
+  /* 왼쪽 제본(스파인)과 실 꿰맨 자국 */
+  .book::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0; width: 20px; z-index: 3;
+    background:
+      radial-gradient(circle at 10px 50%, rgba(0, 0, 0, 0.42) 0 2.2px, rgba(255, 255, 255, 0.12) 2.6px, transparent 3.2px) 0 0 / 20px 24px repeat-y,
+      linear-gradient(90deg, var(--leather-lo) 0 2px, var(--leather) 42%, var(--leather-hi) 76%, var(--leather-lo) 100%);
+    border-right: 1px solid rgba(198, 167, 106, 0.30);
+    box-shadow: 6px 0 10px -8px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+  }
+  /* 오른쪽 종이 끝의 말림 그림자 */
+  .book::after {
+    content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 12px; z-index: 2;
+    background: linear-gradient(90deg, transparent, rgba(90, 70, 40, 0.10));
+    pointer-events: none;
+  }
+
+  /* ---------- 상단 가죽 커버 ---------- */
+  .topbar {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.14)),
+      linear-gradient(165deg, var(--leather-hi), var(--leather) 56%, var(--leather-lo));
+    border-bottom: 1px solid rgba(198, 167, 106, 0.5);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    padding: calc(8px + env(safe-area-inset-top)) 12px 0 30px;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-size: 15px; font-weight: 700; letter-spacing: 0.01em;
+    color: var(--gold-hi);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+    gap: 8px;
+  }
+  /* 작은 다이어리 마크 */
+  .crest {
+    position: relative; flex-shrink: 0;
+    width: 13px; height: 17px;
+    border: 1.4px solid var(--gold);
+    border-radius: 1px 3px 3px 1px;
+    background: linear-gradient(90deg, rgba(198, 167, 106, 0.9) 0 2px, rgba(255, 255, 255, 0.06) 2px);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  }
+  .crest::after {
+    content: ""; position: absolute; top: -1px; right: 2px;
+    width: 3.5px; height: 7px; background: #b3352f;
+    border-radius: 0 0 1px 1px;
+  }
+  .theme-cycle {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(198, 167, 106, 0.45);
+    color: var(--gold-hi);
+    font-weight: 700;
+  }
+  /* 색인 탭처럼 보이는 메인 탭 */
+  .main-tabs { gap: 5px; margin-top: 10px; padding-bottom: 0; }
+  .main-tab {
+    background: rgba(255, 255, 255, 0.075);
+    color: rgba(240, 233, 216, 0.84);
+    border: 1px solid rgba(198, 167, 106, 0.28);
+    border-bottom: none;
+    border-radius: 9px 9px 0 0;
+    padding: 8px 2px 9px;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  }
+  .main-tab.active {
+    background: var(--card);
+    color: var(--text);
+    border-color: rgba(198, 167, 106, 0.55);
+    box-shadow: 0 -3px 9px rgba(0, 0, 0, 0.2);
+    text-shadow: none;
+  }
+
+  /* ---------- 빨간 책갈피 리본 ---------- */
+  .ribbon {
+    position: absolute; top: 100%; right: 34px;
+    width: 18px; height: 44px; z-index: 4;
+    background: linear-gradient(90deg, #72201c, #c0423a 42%, #982b26 86%, #6b1916);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+    filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.32));
+    pointer-events: none;
+  }
+
+  /* ---------- 종이 페이지 ---------- */
+  .wrap { padding: 14px 14px 24px 32px; }
+  .pagehead {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 0 46px 6px 2px;
+    border-bottom: 1px dashed rgba(150, 128, 90, 0.38);
+    margin-bottom: 2px;
+  }
+  .ph-kicker {
+    font-size: 9px; font-weight: 800; letter-spacing: 0.22em;
+    color: var(--muted); white-space: nowrap;
+  }
+  .ph-motto {
+    font-family: var(--hand);
+    font-size: 18px; line-height: 1.2; color: var(--motto);
+    white-space: nowrap;
+    background: linear-gradient(transparent 78%, rgba(179, 53, 47, 0.18) 78% 90%, transparent 90%);
+  }
+
+  /* ---------- 종이 위의 카드 ---------- */
+  .card {
+    background: var(--paper-card);
+    border: 1px solid var(--paper-edge);
+    border-radius: 9px;
+    box-shadow: 0 1px 2px rgba(92, 72, 40, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  [data-theme="night"] .card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+  .section-title, .week-label, .date-main { font-family: var(--serif); letter-spacing: -0.01em; }
+  .week-label { font-size: 15px; }
+  .date-main { font-size: 20px; }
+
+  /* ---------- 루틴 체크리스트 ---------- */
+  .rt-list { display: flex; flex-direction: column; }
+  .rt-row {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 7px 0;
+    border-bottom: 1px dashed rgba(150, 128, 90, 0.26);
+  }
+  .rt-row:last-child { border-bottom: none; }
+  .rt-chk {
+    width: 22px; height: 22px; margin-top: 1px; flex-shrink: 0;
+    border: 1.6px solid var(--primary); border-radius: 5px;
+    background: transparent; color: #fff;
+    font-size: 12px; font-weight: 800; line-height: 1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: inherit;
+  }
+  .rt-chk.done { background: var(--primary); }
+  .rt-chk.red { border-color: #b3352f; }
+  .rt-chk.red.done { background: #b3352f; }
+  .rt-txt {
+    flex: 1; min-width: 0; width: 100%; min-height: 24px; height: 24px;
+    border: none; background: transparent; color: var(--text);
+    font-family: inherit; font-size: 13.5px; line-height: 1.42;
+    padding: 2px 0; resize: none; overflow: hidden; outline: none;
+  }
+  .rt-txt.done { color: var(--muted); text-decoration: line-through; }
+  .rt-del {
+    flex-shrink: 0; border: none; background: transparent;
+    color: var(--muted); font-size: 12px; line-height: 1;
+    padding: 5px 1px 0; cursor: pointer; opacity: 0.55; font-family: inherit;
+  }
+  .rt-add { display: flex; gap: 6px; margin-top: 8px; }
+  .rt-add-inp {
+    flex: 1; min-width: 0;
+    border: 1px dashed rgba(150, 128, 90, 0.5); border-radius: 8px;
+    background: transparent; color: var(--text);
+    padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none;
+  }
+  .rt-add-inp:focus { border-color: var(--primary); }
+  .rt-add-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 8px; padding: 0 12px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .routine-card .section-head { align-items: flex-start; }
+  .routine-card .badge { font-family: 'Barlow Condensed', Pretendard, sans-serif; font-size: 12px; }
+
+  @media (min-width: 980px) {
+    .week-grid { grid-template-areas: "hero hero" "cats goals" "see see"; }
+    .week-grid .goals { grid-area: goals; }
+    .wrap { padding-left: 40px; padding-right: 22px; }
+  }
+
+  /* ---------- 하단 가죽 바 ---------- */
+  .footer-bar {
+    background: linear-gradient(180deg, var(--leather-hi), var(--leather) 45%, var(--leather-lo));
+    border-top: 1px solid rgba(198, 167, 106, 0.45);
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.28);
+  }
+  .action-link {
+    background: linear-gradient(180deg, #2f6550, #1c4133);
+    color: var(--gold-hi);
+    border: 1px solid rgba(198, 167, 106, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.07);
+    color: #f0e7d3;
+    border-color: rgba(198, 167, 106, 0.35);
+  }
+  [data-theme="mono"] .action-link { background: linear-gradient(180deg, #333b4c, #1f2430); }
+</style>
 </head>
 <body>
 
+<div class="desk">
+<div class="book">
 <header class="topbar">
   <div class="topbar-inner">
     <div class="toprow">
-      <div class="brand">📓 <span>2027 PDS 다이어리</span></div>
+      <div class="brand"><span class="crest" aria-hidden="true"></span><span>2027 PDS 다이어리</span></div>
       <button class="theme-cycle" type="button" id="themeCycle">🌿 포레스트</button>
     </div>
     <nav class="main-tabs" role="tablist">
@@ -493,9 +754,14 @@
       <button class="main-tab" type="button" data-tab="alloc">⚙️ 100시간 배분</button>
     </nav>
   </div>
+  <span class="ribbon" aria-hidden="true"></span>
 </header>
 
 <main class="wrap">
+  <div class="pagehead">
+    <div class="ph-kicker">PLAN · DO · SEE · 100 HOURS</div>
+    <div class="ph-motto">꿈을 현실로 만들어</div>
+  </div>
 
   <!-- ============ 주 100시간 ============ -->
   <section class="screen" data-screen="week">
@@ -548,6 +814,19 @@
             </div>
             <p class="hint" id="hmHint">요일을 누르면 그날 PDS 화면으로 이동합니다.</p>
           </div>
+        </div>
+      </section>
+
+      <section class="card goals">
+        <div class="section-head">
+          <div class="section-title">🗓️ 한주 해야할일</div>
+          <span class="badge" id="weekGoalsBadge">0 / 3</span>
+        </div>
+        <p class="hint">이번 주 100시간과 함께 보는 주간 목표입니다. 주가 바뀌면 체크도 새로 시작해요.</p>
+        <div class="rt-list" id="weekGoals"></div>
+        <div class="rt-add">
+          <input type="text" class="rt-add-inp" id="weekGoalsAdd" placeholder="이번 주 목표 추가">
+          <button class="rt-add-btn" type="button" id="weekGoalsAddBtn">추가</button>
         </div>
       </section>
 
@@ -607,6 +886,29 @@
         <button class="seg-btn active" type="button" data-view="timeline">⏱️ 시간표</button>
         <button class="seg-btn" type="button" data-view="top3">🎯 목표·통계</button>
         <button class="seg-btn" type="button" data-view="see">🌙 회고</button>
+      </div>
+    </section>
+
+    <section class="card routine-card">
+      <div class="section-head">
+        <div class="section-title">☀️ 매일 해야할일</div>
+        <span class="badge" id="rtDailyBadge">0 / 6</span>
+      </div>
+      <div class="rt-list" id="rtDaily"></div>
+      <div class="rt-add">
+        <input type="text" class="rt-add-inp" id="rtDailyAdd" placeholder="매일 할 일 추가">
+        <button class="rt-add-btn" type="button" id="rtDailyAddBtn">추가</button>
+      </div>
+
+      <div class="section-head" style="margin-top:4px;">
+        <div class="section-title">🚫 하지 말아야 할 것</div>
+        <span class="badge" id="rtBanBadge">0 / 1 지킴</span>
+      </div>
+      <p class="hint">오늘 안 했으면 체크하세요. 체크가 쌓이면 그날의 절제가 기록으로 남습니다.</p>
+      <div class="rt-list" id="rtBan"></div>
+      <div class="rt-add">
+        <input type="text" class="rt-add-inp" id="rtBanAdd" placeholder="금지할 것 추가">
+        <button class="rt-add-btn" type="button" id="rtBanAddBtn">추가</button>
       </div>
     </section>
 
@@ -705,6 +1007,9 @@
   </section>
 
 </main>
+
+</div><!-- /.book -->
+</div><!-- /.desk -->
 
 <footer class="footer-bar">
   <div class="footer-inner">
@@ -1026,6 +1331,7 @@ function renderWeekScreen() {
 
   renderCatRows(info.sum);
   renderWeekSee(status);
+  renderWeeklyGoals();
 }
 
 function renderCatRows(sum) {
@@ -1124,6 +1430,7 @@ function loadDay() {
   /* 이전 버전 키(pds3_top3, pds_v2_theme)는 지우지 않고 그대로 둡니다 */
 
   $('dateLabel').textContent = formatDateLabel(state.currentDate) + (isToday(state.currentDate) ? ' · 오늘' : '');
+  renderRoutine();
   renderTop3();
   renderTimetable();
   renderSee();
@@ -1146,6 +1453,9 @@ function renderTodayBadge() {
     '<span class="tpill">' + (curWeek ? '이번 주' : '그 주') + ' <b>' + hfmt(info.used) + 'h</b> · ' + pct + '%</span>';
   if (h.waste) html += '<span class="tpill waste">낭비 ' + hfmt(h.waste) + 'h</span>';
   if (h.uncat) html += '<span class="tpill waste">색 미지정 ' + hfmt(h.uncat) + 'h</span>';
+  var rtItems = routineItems('daily');
+  var rtStore = dayRoutineStore(dateKey(state.currentDate));
+  html += '<span class="tpill">루틴 <b>' + rtCount(rtItems, rtStore.daily) + '/' + rtItems.length + '</b></span>';
   html += '<span class="tpill link" id="badgeWeekLink">주 100시간 보기 ›</span>';
   $('todayBadge').innerHTML = html;
   const l = $('badgeWeekLink');
@@ -1521,6 +1831,236 @@ $('fitBtn').onclick = function () {
 };
 
 /* =========================================================
+   루틴 체크리스트 (사진 속 습관) · 매일 / 금지 / 한주
+   - 새 키만 사용합니다: pds100_daily_routine_YYYY-MM-DD,
+     pds100_weekly_goals_YYYY-MM-DD(그 주 월요일),
+     pds100_routine_{daily|ban|week}_items
+   - 기존 pds_day_*, pds100_target_*, pds100_week_*, pds3_theme 는
+     읽거나 쓰지 않습니다.
+   ========================================================= */
+const ROUTINE_DEFAULTS = {
+  daily: [
+    '책 읽기 (1장)',
+    '기록하기 (10분)',
+    '블로그 포스팅 1개 (30분)',
+    '아침 명상 및 다짐 (10분)',
+    '한 명 전화하기',
+    '당당하고 자신감 있는 상태 만들기'
+  ],
+  ban: ['유튜브·스마트폰 금지 (바로 취침 · 휴대폰 감옥)'],
+  week: ['주 100시간 채우기', '블로그 2회 포스팅', '가정집 에어컨 청소 고객 대화']
+};
+const RT_EMPTY_HINT = {
+  daily: '매일 할 일을 한 줄 넣어 보세요.',
+  ban: '스스로 정한 금지 항목을 넣어 보세요.',
+  week: '이번 주에 꼭 끝낼 일을 넣어 보세요.'
+};
+
+function rtRead(key, dflt) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? dflt : JSON.parse(raw);
+  } catch (e) { return dflt; }
+}
+function rtWrite(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+function routineItems(kind) {
+  const saved = rtRead('pds100_routine_' + kind + '_items', null);
+  if (Array.isArray(saved)) {
+    return saved.filter(function (x) { return x && typeof x === 'object' && typeof x.id === 'string'; })
+      .map(function (x) { return { id: x.id, text: typeof x.text === 'string' ? x.text : '' }; });
+  }
+  return ROUTINE_DEFAULTS[kind].map(function (t, i) { return { id: kind + '-' + (i + 1), text: t }; });
+}
+function saveRoutineItems(kind, arr) { rtWrite('pds100_routine_' + kind + '_items', arr); }
+
+/* 하루 체크 상태: pds100_daily_routine_YYYY-MM-DD = { daily:{id:true}, ban:{id:true} } */
+function dayRoutineStore(dateStr) {
+  const o = rtRead('pds100_daily_routine_' + dateStr, null);
+  const store = (o && typeof o === 'object') ? o : {};
+  if (!store.daily || typeof store.daily !== 'object') store.daily = {};
+  if (!store.ban || typeof store.ban !== 'object') store.ban = {};
+  return store;
+}
+function saveDayRoutine(dateStr, store) { rtWrite('pds100_daily_routine_' + dateStr, store); }
+
+/* 주간 목표 체크 상태: pds100_weekly_goals_YYYY-MM-DD(월요일) = { id:true } */
+function weekGoalStore(mondayStr) {
+  const o = rtRead('pds100_weekly_goals_' + mondayStr, null);
+  return (o && typeof o === 'object') ? o : {};
+}
+function saveWeekGoals(mondayStr, obj) { rtWrite('pds100_weekly_goals_' + mondayStr, obj); }
+
+function rtCount(items, checks) {
+  return items.filter(function (x) { return !!(checks && checks[x.id]); }).length;
+}
+function rtAutoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.max(24, el.scrollHeight) + 'px';
+}
+function rtRow(o) {
+  const row = document.createElement('div');
+  row.className = 'rt-row';
+
+  const chk = document.createElement('button');
+  chk.type = 'button';
+  chk.className = 'rt-chk' + (o.done ? ' done' : '') + (o.accent ? ' red' : '');
+  chk.textContent = o.done ? '✓' : '';
+  chk.setAttribute('aria-label', (o.done ? '체크 해제: ' : '체크: ') + o.text);
+  chk.onclick = o.onToggle;
+
+  const ta = document.createElement('textarea');
+  ta.rows = 1;
+  ta.className = 'rt-txt' + (o.done ? ' done' : '');
+  ta.value = o.text;
+  ta.setAttribute('aria-label', '항목 이름 고치기');
+  ta.oninput = function () { o.onEdit(ta.value); rtAutoGrow(ta); };
+  ta.onblur = function () { if (!ta.value.trim()) ta.value = o.text; };
+  ta.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); ta.blur(); }
+  });
+
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'rt-del';
+  del.textContent = '✕';
+  del.setAttribute('aria-label', o.text + ' 지우기');
+  del.onclick = o.onDelete;
+
+  row.append(chk, ta, del);
+  return row;
+}
+function rtBuild(kind, wrap, items, checks, handlers, accent) {
+  wrap.innerHTML = '';
+  if (!items.length) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = RT_EMPTY_HINT[kind];
+    wrap.appendChild(p);
+    return;
+  }
+  items.forEach(function (it) {
+    wrap.appendChild(rtRow({
+      text: it.text,
+      done: !!checks[it.id],
+      accent: accent,
+      onToggle: function () { handlers.toggle(it); },
+      onEdit: function (v) { handlers.edit(it, v); },
+      onDelete: function () { handlers.remove(it); }
+    }));
+  });
+  Array.prototype.forEach.call(wrap.querySelectorAll('.rt-txt'), rtAutoGrow);
+}
+
+/* 오늘 PDS 화면: 매일 + 금지 */
+function renderRoutine() {
+  const dk = dateKey(state.currentDate);
+  const store = dayRoutineStore(dk);
+  const daily = routineItems('daily');
+  const ban = routineItems('ban');
+
+  rtBuild('daily', $('rtDaily'), daily, store.daily, {
+    toggle: function (it) {
+      const s = dayRoutineStore(dk);
+      if (s.daily[it.id]) delete s.daily[it.id]; else s.daily[it.id] = true;
+      saveDayRoutine(dk, s);
+      renderRoutine();
+    },
+    edit: function (it, v) {
+      const arr = routineItems('daily');
+      const t = arr.find(function (x) { return x.id === it.id; });
+      if (t) t.text = v;
+      saveRoutineItems('daily', arr);
+    },
+    remove: function (it) {
+      saveRoutineItems('daily', routineItems('daily').filter(function (x) { return x.id !== it.id; }));
+      const s = dayRoutineStore(dk);
+      delete s.daily[it.id];
+      saveDayRoutine(dk, s);
+      renderRoutine();
+    }
+  }, false);
+
+  rtBuild('ban', $('rtBan'), ban, store.ban, {
+    toggle: function (it) {
+      const s = dayRoutineStore(dk);
+      if (s.ban[it.id]) delete s.ban[it.id]; else s.ban[it.id] = true;
+      saveDayRoutine(dk, s);
+      renderRoutine();
+    },
+    edit: function (it, v) {
+      const arr = routineItems('ban');
+      const t = arr.find(function (x) { return x.id === it.id; });
+      if (t) t.text = v;
+      saveRoutineItems('ban', arr);
+    },
+    remove: function (it) {
+      saveRoutineItems('ban', routineItems('ban').filter(function (x) { return x.id !== it.id; }));
+      const s = dayRoutineStore(dk);
+      delete s.ban[it.id];
+      saveDayRoutine(dk, s);
+      renderRoutine();
+    }
+  }, true);
+
+  $('rtDailyBadge').textContent = rtCount(daily, store.daily) + ' / ' + daily.length;
+  $('rtBanBadge').textContent = rtCount(ban, store.ban) + ' / ' + ban.length + ' 지킴';
+  renderTodayBadge();
+}
+
+/* 주 100시간 화면: 한주 해야할일 */
+function renderWeeklyGoals() {
+  const mk = dateKey(state.weekMonday);
+  const checks = weekGoalStore(mk);
+  const items = routineItems('week');
+  rtBuild('week', $('weekGoals'), items, checks, {
+    toggle: function (it) {
+      const s = weekGoalStore(mk);
+      if (s[it.id]) delete s[it.id]; else s[it.id] = true;
+      saveWeekGoals(mk, s);
+      renderWeeklyGoals();
+    },
+    edit: function (it, v) {
+      const arr = routineItems('week');
+      const t = arr.find(function (x) { return x.id === it.id; });
+      if (t) t.text = v;
+      saveRoutineItems('week', arr);
+    },
+    remove: function (it) {
+      saveRoutineItems('week', routineItems('week').filter(function (x) { return x.id !== it.id; }));
+      const s = weekGoalStore(mk);
+      delete s[it.id];
+      saveWeekGoals(mk, s);
+      renderWeeklyGoals();
+    }
+  }, false);
+  $('weekGoalsBadge').textContent = rtCount(items, checks) + ' / ' + items.length;
+}
+
+function wireRoutineAdd(inputId, btnId, kind, after) {
+  const inp = $(inputId);
+  const btn = $(btnId);
+  if (!inp || !btn) return;
+  function add() {
+    const v = inp.value.trim();
+    if (!v) return;
+    const arr = routineItems(kind);
+    arr.push({ id: kind + '-' + Date.now() + '-' + Math.floor(Math.random() * 1000), text: v });
+    saveRoutineItems(kind, arr);
+    inp.value = '';
+    after();
+  }
+  btn.onclick = add;
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); add(); }
+  });
+}
+wireRoutineAdd('rtDailyAdd', 'rtDailyAddBtn', 'daily', renderRoutine);
+wireRoutineAdd('rtBanAdd', 'rtBanAddBtn', 'ban', renderRoutine);
+wireRoutineAdd('weekGoalsAdd', 'weekGoalsAddBtn', 'week', renderWeeklyGoals);
+
+/* =========================================================
    백업 / 토스트 / 시작
    ========================================================= */
 $('exportBtn').onclick = function () {
@@ -1551,6 +2091,13 @@ setDayView('timeline');
 let startTab = 'week';
 try { startTab = sessionStorage.getItem('pds100_tab') || 'week'; } catch (e) {}
 switchTab(startTab);
+
+/* GitHub Pages에서 홈 화면에 추가하면 진짜 앱처럼 열리도록 (오프라인 대비 캐시) */
+if ('serviceWorker' in navigator && /(^|\.)github\.io$/.test(location.hostname)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

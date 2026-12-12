@@ -454,7 +454,7 @@
     .hero-num .big { font-size: 64px; }
     .week-grid {
       display: grid; grid-template-columns: 1.12fr 0.88fr;
-      grid-template-areas: "hero cats" "see see"; gap: 12px; align-items: start;
+      grid-template-areas: "hero cats" "hero see"; gap: 12px; align-items: start;
     }
     .week-grid .hero { grid-area: hero; }
     .week-grid .cats { grid-area: cats; }
@@ -493,6 +493,7 @@
       <div class="mid">
         <div class="week-label" id="weekLabel">이번 주</div>
         <div class="week-range" id="weekRange"></div>
+        <button class="mini-btn" type="button" id="nowWeekBtn" style="margin-top:4px;">이번 주로 ›</button>
       </div>
       <button class="icon-btn" type="button" id="nextWeek" aria-label="다음 주">›</button>
     </div>
@@ -755,12 +756,10 @@ function hfmt(n) {
   const v = Math.round(n * 10) / 10;
   return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }
-function weekLabel(mon, sun) {
-  const wk = function (d) { return Math.ceil(d.getDate() / 7); };
-  if (mon.getMonth() === sun.getMonth() && mon.getFullYear() === sun.getFullYear()) {
-    return mon.getFullYear() + '년 ' + (mon.getMonth() + 1) + '월 ' + wk(mon) + '주';
-  }
-  return (mon.getMonth() + 1) + '월 ' + wk(mon) + '주 ~ ' + (sun.getMonth() + 1) + '월 ' + wk(sun) + '주';
+function weekLabel(mon) {
+  /* 그 주의 목요일 기준으로 월·주차를 정합니다 (12/7~12/13 → 12월 2주) */
+  const thu = addDays(mon, 3);
+  return thu.getFullYear() + '년 ' + (thu.getMonth() + 1) + '월 ' + Math.ceil(thu.getDate() / 7) + '주';
 }
 function weekStatusText(monday) {
   const diff = Math.round((monday - mondayOf(startOfToday())) / (7 * 86400000));
@@ -876,7 +875,9 @@ function switchTab(t) {
   state.tab = t;
   try { sessionStorage.setItem('pds100_tab', t); } catch (e) {}
   Array.prototype.forEach.call(document.querySelectorAll('.main-tab'), function (b) {
-    b.classList.toggle('active', b.dataset.tab === t);
+    const on = b.dataset.tab === t;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   Array.prototype.forEach.call(document.querySelectorAll('.screen'), function (s) {
     s.classList.toggle('hidden', s.dataset.screen !== t);
@@ -901,9 +902,10 @@ function renderWeekScreen() {
   const today = startOfToday();
   const isCurrent = sameDay(monday, mondayOf(today));
 
-  $('weekLabel').textContent = weekLabel(monday, sunday);
+  $('weekLabel').textContent = weekLabel(monday);
   $('weekRange').textContent = (monday.getMonth() + 1) + '/' + monday.getDate() + ' ~ ' +
     (sunday.getMonth() + 1) + '/' + sunday.getDate() + ' · ' + status;
+  $('nowWeekBtn').classList.toggle('hidden', isCurrent);
   const st = $('weekStatus');
   st.textContent = status;
   st.classList.toggle('now', isCurrent);
@@ -1070,6 +1072,10 @@ $('nextWeek').onclick = function () {
   renderWeekScreen();
 };
 $('gotoAlloc').onclick = function () { switchTab('alloc'); };
+$('nowWeekBtn').onclick = function () {
+  state.weekMonday = mondayOf(startOfToday());
+  renderWeekScreen();
+};
 
 function openDay(keyStr) {
   state.currentDate = parseKey(keyStr);

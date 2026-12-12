@@ -717,6 +717,16 @@
     .week-grid .goals { grid-area: goals; }
     .wrap { padding-left: 40px; padding-right: 22px; }
   }
+  /* 좁은 폰: 페이지 머리말은 손글씨 한 줄만, 날짜는 한 줄에 들어가게 */
+  @media (max-width: 560px) {
+    .pagehead { justify-content: flex-end; padding-right: 52px; }
+    .ph-kicker { display: none; }
+    .ph-motto { font-size: 17px; }
+  }
+  @media (max-width: 430px) {
+    .date-main { font-size: 17px; }
+    .rt-txt { font-size: 13px; }
+  }
 
   /* ---------- 하단 가죽 바 ---------- */
   .footer-bar {

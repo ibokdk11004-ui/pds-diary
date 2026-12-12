@@ -158,6 +158,8 @@
     background-image: repeating-linear-gradient(to bottom, transparent 0 26px, var(--rule) 26px 27px);
   }
   .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hero-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .hero-left, .hero-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .pill {
     font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
     background: var(--surface); color: var(--muted); white-space: nowrap;
@@ -453,13 +455,18 @@
     .screen[data-screen="today"], .screen[data-screen="alloc"] { max-width: 860px; margin: 0 auto; width: 100%; }
     .hero-num .big { font-size: 64px; }
     .week-grid {
-      display: grid; grid-template-columns: 1.12fr 0.88fr;
-      grid-template-areas: "hero cats" "hero see"; gap: 12px; align-items: start;
+      display: grid; grid-template-columns: 1fr 1fr;
+      grid-template-areas: "hero hero" "cats see"; gap: 12px; align-items: start;
     }
     .week-grid .hero { grid-area: hero; }
     .week-grid .cats { grid-area: cats; }
     .week-grid .wsee { grid-area: see; }
-    .hm-cells i { height: 18px; }
+    .hero-body { display: grid; grid-template-columns: 1fr 1.12fr; gap: 24px; align-items: start; }
+    .hero-right {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px 8px; gap: 6px;
+    }
+    .hm-cells i { height: 20px; }
     .alloc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
   }
   @media (max-width: 359px) {
@@ -504,34 +511,40 @@
           <div class="eyebrow">주 100시간 활용</div>
           <span class="pill" id="weekStatus">이번 주</span>
         </div>
-        <div class="hero-num">
-          <span class="big num" id="heroHours">0</span>
-          <span class="unit">/ 100시간</span>
-          <span class="pct" id="heroPct">0%</span>
-        </div>
-        <div class="stack-bar" id="stackBar"></div>
-        <p class="bar-caption">수면·기본생활 68시간을 뺀 가용 100시간 중 실제 기록한 시간</p>
-        <div class="hero-stats">
-          <div class="hs"><b id="remainH">100</b><span>남은 시간</span></div>
-          <div class="hs"><b id="needH">—</b><span id="needLabel">하루 필요</span></div>
-          <div class="hs warn"><b id="wasteH">0</b><span>낭비 기록</span></div>
-        </div>
-
-        <div class="hm">
-          <div class="hm-axis">
-            <span></span>
-            <div class="hm-ticks">
-              <i style="grid-column:1 / 4">06</i>
-              <i style="grid-column:7 / 10">12</i>
-              <i style="grid-column:13 / 16">18</i>
-              <i style="grid-column:16 / 19;text-align:right">23</i>
+        <div class="hero-body">
+          <div class="hero-left">
+            <div class="hero-num">
+              <span class="big num" id="heroHours">0</span>
+              <span class="unit">/ 100시간</span>
+              <span class="pct" id="heroPct">0%</span>
             </div>
-            <span></span>
+            <div class="stack-bar" id="stackBar"></div>
+            <p class="bar-caption">수면·기본생활 68시간을 뺀 가용 100시간 중 실제 기록한 시간</p>
+            <div class="hero-stats">
+              <div class="hs"><b id="remainH">100</b><span>남은 시간</span></div>
+              <div class="hs"><b id="needH">—</b><span id="needLabel">하루 필요</span></div>
+              <div class="hs warn"><b id="wasteH">0</b><span>낭비 기록</span></div>
+            </div>
           </div>
-          <div id="heatmap"></div>
-          <div class="legend" id="legend"></div>
+
+          <div class="hero-right">
+            <div class="hm">
+              <div class="hm-axis">
+                <span></span>
+                <div class="hm-ticks">
+                  <i style="grid-column:1 / 4">06</i>
+                  <i style="grid-column:7 / 10">12</i>
+                  <i style="grid-column:13 / 16">18</i>
+                  <i style="grid-column:16 / 19;text-align:right">23</i>
+                </div>
+                <span></span>
+              </div>
+              <div id="heatmap"></div>
+              <div class="legend" id="legend"></div>
+            </div>
+            <p class="hint" id="hmHint">요일을 누르면 그날 PDS 화면으로 이동합니다.</p>
+          </div>
         </div>
-        <p class="hint" id="hmHint">요일을 누르면 그날 PDS 화면으로 이동합니다.</p>
       </section>
 
       <section class="card cats">
